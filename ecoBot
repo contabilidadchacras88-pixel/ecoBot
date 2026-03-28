@@ -1,0 +1,51 @@
+import discord
+from discord.ext import commands
+import random
+
+intents = discord.Intents.default()
+intents.message_content = True
+
+bot = commands.Bot(command_prefix="?", intents=intents)
+
+TOKEN = "TU_TOKEN_AQUI"
+
+@bot.event
+async def on_ready():
+    print("Se ha conectado el bot como: " + str(bot.user))
+
+# COMANDO PARA DEFINICIONES
+@bot.command()
+async def basureros(ctx):
+    await ctx.send("Tipos de basureros:\n")
+    await ctx.send("Orgánico:\nSon residuos que provienen de origen animal o vegetal.\nEjemplo: restos de comida, cáscaras de frutas, hojas.\n")
+    await ctx.send("Inorgánico reciclable:\nSon materiales que pueden reutilizarse.\nEjemplo: botellas, latas, papel, cartón.\n")
+    await ctx.send("No reciclable:\nSon residuos que no se pueden reutilizar.\nEjemplo: pañales, papel higiénico, basura contaminada.\n")
+    await ctx.send("Ahora comienza el test. Responde escribiendo: organico, inorganico o no_reciclable")
+
+# PREGUNTAS
+preguntas = [
+    {"pregunta": "¿En qué basurero van las cáscaras de banana?", "respuesta": "organico"},
+    {"pregunta": "¿En qué basurero van las latas?", "respuesta": "inorganico"},
+    {"pregunta": "¿En qué basurero va el papel higiénico?", "respuesta": "no_reciclable"},
+    {"pregunta": "¿En qué basurero van las botellas de plástico?", "respuesta": "inorganico"},
+]
+
+# COMANDO TEST
+@bot.command()
+async def test(ctx):
+    pregunta = random.choice(preguntas)
+    await ctx.send(pregunta["pregunta"])
+
+    def check(m):
+        return m.author == ctx.author and m.channel == ctx.channel
+
+    try:
+        msg = await bot.wait_for("message", timeout=20.0, check=check)
+        if msg.content.lower() == pregunta["respuesta"]:
+            await ctx.send("Correcto!")
+        else:
+            await ctx.send("Incorrecto. La respuesta correcta es: " + pregunta["respuesta"])
+    except:
+        await ctx.send("Se acabó el tiempo.")
+
+bot.run(TOKEN)
